@@ -7,233 +7,185 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
     body {
-      background: #0a0e1a;
+      background: #0d1117;
       color: #e2e8f0;
       font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
     }
 
-    /* ── Layout ── */
-    .app { display: grid; grid-template-columns: 272px 1fr; min-height: 100vh }
+    .app { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh }
 
-    /* ══════════════════════════════
-       SIDEBAR
-    ══════════════════════════════ */
+    /* ── Sidebar ── */
     .sidebar {
-      background: #0f172a;
+      background: #0a0e1a;
       border-right: 1px solid #1e293b;
-      padding: 28px 20px;
+      padding: 24px 18px;
       display: flex;
       flex-direction: column;
+      gap: 20px;
       overflow-y: auto;
     }
 
-    .s-brand { font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #475569 }
-    .s-title { font-size: 17px; font-weight: 800; color: #f1f5f9; margin: 6px 0 28px }
+    .brand { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #3b82f6 }
+    .app-title { font-size: 16px; font-weight: 800; color: #f1f5f9; margin-top: 4px }
 
-    .s-sec { margin-bottom: 22px }
-    .s-lbl {
+    .divider { border: none; border-top: 1px solid #1e293b }
+
+    .section { display: flex; flex-direction: column; gap: 8px }
+    .label {
       font-size: 10px; font-weight: 700; letter-spacing: .12em;
-      text-transform: uppercase; color: #475569; margin-bottom: 9px;
+      text-transform: uppercase; color: #64748b;
     }
-    .s-hr { border: none; border-top: 1px solid #1e293b; margin: 6px 0 22px }
 
-    /* Big number input */
-    .user-input {
-      width: 100%; padding: 12px 14px; border-radius: 10px;
+    /* Users input */
+    .users-input {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
       background: #1e293b; color: #f1f5f9; border: 1.5px solid #334155;
-      font-size: 24px; font-weight: 800; letter-spacing: -.02em;
-      text-align: center; outline: none; transition: border-color .15s;
+      font-size: 22px; font-weight: 800; text-align: center; outline: none;
+      transition: border-color .15s;
     }
-    .user-input:focus { border-color: #3b82f6 }
-    .user-hint { font-size: 11px; color: #475569; text-align: center; margin-top: 5px }
+    .users-input:focus { border-color: #3b82f6 }
+    .input-hint { font-size: 11px; color: #475569; text-align: center }
 
-    /* Term pills */
-    .term-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px }
-    .term-pill {
-      padding: 10px 6px; border-radius: 9px; background: #1e293b;
-      border: 1.5px solid #334155; color: #94a3b8; font-size: 12px;
+    /* Pill grids */
+    .pill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
+    .pill {
+      padding: 8px 6px; border-radius: 8px; background: #1e293b;
+      border: 1.5px solid #334155; color: #64748b; font-size: 11px;
       font-weight: 700; text-align: center; cursor: pointer;
       transition: all .15s; user-select: none; line-height: 1.3;
     }
-    .term-pill .tp-name { display: block }
-    .term-pill .tp-sub  { display: block; font-size: 10px; font-weight: 500; color: #475569; margin-top: 2px }
-    .term-pill.active   { background: #1d4ed8; border-color: #3b82f6; color: #fff }
-    .term-pill.active .tp-sub { color: #93c5fd }
-    .term-pill:hover:not(.active) { border-color: #475569; color: #cbd5e1 }
-
-    /* Entitlements */
-    .ent-btn { font-size: 12px; color: #60a5fa; cursor: pointer; user-select: none; display: flex; align-items: center; gap: 4px }
-    .ent-arrow { display: inline-block; transition: transform .2s }
-    .ent-list { overflow: hidden; max-height: 0; transition: max-height .25s ease }
-    .ent-list.open { max-height: 140px }
-    .ent-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #1e293b; font-size: 12px; color: #94a3b8 }
-    .ent-row:first-child { margin-top: 10px }
-    .ent-row:last-child  { border-bottom: none }
-    .ent-dot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; flex-shrink: 0 }
+    .pill span { display: block }
+    .pill .sub { font-size: 10px; font-weight: 500; color: #475569; margin-top: 1px }
+    .pill:hover:not(.active) { border-color: #475569; color: #94a3b8 }
+    .pill.term.active  { background: #1d4ed8; border-color: #3b82f6; color: #fff }
+    .pill.term.active .sub { color: #93c5fd }
+    .pill.tier.active  { background: #1e1b4b; border-color: #7c3aed; color: #c4b5fd }
+    .pill.tier.active .sub { color: #a78bfa }
+    .pill.deal.active  { background: #052e16; border-color: #10b981; color: #6ee7b7 }
 
     /* Partner toggle */
-    .ptog {
-      display: flex; align-items: center; gap: 10px; padding: 11px 13px;
-      border-radius: 9px; background: #1e293b; border: 1.5px solid #334155;
+    .toggle-row {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border-radius: 8px; background: #1e293b; border: 1.5px solid #334155;
       cursor: pointer; user-select: none; transition: all .15s;
     }
-    .ptog.on { background: #1e3a5f; border-color: #2563eb }
-    .ptog-lbl { font-size: 13px; font-weight: 600; color: #cbd5e1; flex: 1 }
-    .sw { width: 34px; height: 18px; border-radius: 9px; background: #334155; position: relative; transition: background .2s; flex-shrink: 0 }
-    .sw.on { background: #2563eb }
-    .sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .2s }
-    .sw.on::after { left: 18px }
-
-    .p-opts { overflow: hidden; max-height: 0; transition: max-height .3s ease }
-    .p-opts.open { max-height: 260px }
-    .p-opts-inner { padding-top: 16px }
-    .p-sublbl { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #475569; margin-bottom: 8px }
-
-    .tier-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 14px }
-    .tier-pill {
-      padding: 9px 5px; border-radius: 8px; background: #1e293b;
-      border: 1.5px solid #334155; color: #94a3b8; font-size: 11px;
-      font-weight: 700; text-align: center; cursor: pointer;
-      transition: all .15s; user-select: none; line-height: 1.3;
+    .toggle-row.on { background: #1e3a5f; border-color: #2563eb }
+    .toggle-label { font-size: 13px; font-weight: 600; color: #cbd5e1; flex: 1 }
+    .switch {
+      width: 32px; height: 17px; border-radius: 9px; background: #334155;
+      position: relative; transition: background .2s; flex-shrink: 0;
     }
-    .tier-pill .tp-name { display: block }
-    .tier-pill .tp-sub  { display: block; font-size: 10px; font-weight: 400; color: #475569; margin-top: 1px }
-    .tier-pill.active   { background: #1e1b4b; border-color: #7c3aed; color: #c4b5fd }
-    .tier-pill.active .tp-sub { color: #a78bfa }
-
-    .type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px }
-    .type-pill {
-      padding: 9px 5px; border-radius: 8px; background: #1e293b;
-      border: 1.5px solid #334155; color: #94a3b8; font-size: 11px;
-      font-weight: 700; text-align: center; cursor: pointer;
-      transition: all .15s; user-select: none;
+    .switch.on { background: #2563eb }
+    .switch::after {
+      content: ''; position: absolute; top: 2px; left: 2px;
+      width: 13px; height: 13px; border-radius: 50%; background: #fff; transition: left .2s;
     }
-    .type-pill.active { background: #052e16; border-color: #10b981; color: #6ee7b7 }
+    .switch.on::after { left: 17px }
 
-    /* ══════════════════════════════
-       MAIN AREA
-    ══════════════════════════════ */
-    .main { padding: 32px 36px; overflow-y: auto }
+    .partner-opts { display: none; flex-direction: column; gap: 12px }
+    .partner-opts.open { display: flex }
 
-    .pg-hdr { margin-bottom: 22px }
-    .pg-title { font-size: 22px; font-weight: 800; color: #f1f5f9; letter-spacing: -.02em }
-    .pg-sub   { font-size: 13px; color: #475569; margin-top: 3px }
+    /* ── Main ── */
+    .main { padding: 32px 40px; overflow-y: auto }
 
-    /* ── KPI summary cards ── */
-    .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px }
-    .kpi {
-      background: #111827; border-radius: 12px; border: 1px solid #1e293b;
+    .page-header { margin-bottom: 28px }
+    .page-title { font-size: 20px; font-weight: 800; color: #f1f5f9 }
+    .page-subtitle { font-size: 13px; color: #475569; margin-top: 4px }
+
+    /* Summary cards */
+    .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px }
+    .sum-card {
+      background: #111827; border: 1px solid #1e293b; border-radius: 12px;
       padding: 16px 20px;
     }
-    .kpi.hi { background: #1e3a8a; border-color: #2563eb }
-    .kpi-lbl  { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #475569; margin-bottom: 6px }
-    .kpi.hi .kpi-lbl { color: #93c5fd }
-    .kpi-val  { font-size: 26px; font-weight: 900; color: #f1f5f9; letter-spacing: -.02em; line-height: 1.1 }
-    .kpi.hi .kpi-val { color: #fff }
-    .kpi-sub  { font-size: 11px; color: #475569; margin-top: 4px }
-    .kpi.hi .kpi-sub { color: #93c5fd }
+    .sum-card.accent { background: #1e3a8a; border-color: #2563eb }
+    .sum-lbl { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #475569; margin-bottom: 6px }
+    .sum-card.accent .sum-lbl { color: #93c5fd }
+    .sum-val { font-size: 28px; font-weight: 900; color: #f1f5f9; letter-spacing: -.02em }
+    .sum-sub { font-size: 11px; color: #475569; margin-top: 4px }
+    .sum-card.accent .sum-sub { color: #93c5fd }
 
-    /* ── Quote card ── */
-    .qcard { background: #111827; border-radius: 14px; border: 1px solid #1e293b; overflow: hidden; margin-bottom: 20px }
-
-    .qcard-hd {
-      padding: 13px 22px; background: #0f172a; border-bottom: 1px solid #1e293b;
-      display: flex; align-items: center;
+    /* Estimate card */
+    .estimate {
+      background: #111827; border: 1px solid #1e293b; border-radius: 14px;
+      overflow: hidden; margin-bottom: 16px;
     }
-    .qcard-hd-title { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #475569 }
-    .qcard-badge {
-      margin-left: auto; background: #1e3a8a; color: #93c5fd;
-      border-radius: 20px; font-size: 11px; font-weight: 700; padding: 3px 10px;
+    .est-header {
+      padding: 12px 20px; background: #0f172a; border-bottom: 1px solid #1e293b;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .est-title { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #475569 }
+    .est-badge {
+      background: #1e3a8a; color: #93c5fd; border-radius: 20px;
+      font-size: 11px; font-weight: 700; padding: 3px 10px;
     }
 
-    /* Line items table */
-    .lt { width: 100%; border-collapse: collapse }
-    .lt thead { background: #0f172a }
-    .lt th {
-      padding: 9px 16px; font-size: 10px; font-weight: 700; letter-spacing: .1em;
-      text-transform: uppercase; color: #475569; border-bottom: 1px solid #1e293b;
-      text-align: right; white-space: nowrap;
+    /* Product rows */
+    .product-row {
+      display: grid; grid-template-columns: 1fr auto auto;
+      align-items: center; gap: 16px;
+      padding: 14px 20px; border-bottom: 1px solid #1e293b;
     }
-    .lt th:first-child { text-align: left; padding-left: 22px }
-    .lt td {
-      padding: 14px 16px; font-size: 13px; color: #cbd5e1;
-      border-bottom: 1px solid #1e293b; text-align: right; vertical-align: middle;
-    }
-    .lt td:first-child { text-align: left; padding-left: 22px }
-    .lt tbody tr:last-child td { border-bottom: none }
-    .lt tbody tr:hover td { background: rgba(255,255,255,.018) }
+    .product-row:last-child { border-bottom: none }
+    .prod-name { font-size: 13px; font-weight: 700; color: #f1f5f9 }
+    .prod-desc { font-size: 11px; color: #475569; margin-top: 2px }
+    .prod-rate { font-size: 11px; color: #475569; text-align: right; white-space: nowrap }
+    .prod-total { font-size: 14px; font-weight: 700; color: #f1f5f9; text-align: right; min-width: 90px; white-space: nowrap }
+    .prod-total.zero { color: #334155 }
 
-    .prod-n { font-size: 14px; font-weight: 700; color: #f1f5f9 }
-    .prod-d { font-size: 11px; color: #475569; margin-top: 2px }
-
-    .list-x { color: #334155; text-decoration: line-through; font-size: 12px }
-
-    .badge-disc {
-      display: inline-block; padding: 2px 6px; border-radius: 4px;
-      font-size: 10px; font-weight: 800; background: #052e16; color: #6ee7b7;
-    }
     .badge-incl {
       display: inline-block; padding: 2px 6px; border-radius: 4px;
       font-size: 10px; font-weight: 800; background: #1e3a5f; color: #93c5fd;
     }
-    .net-v   { font-weight: 700; color: #f1f5f9; font-size: 13px }
-    .term-v  { font-weight: 800; color: #f1f5f9 }
-
-    /* Table footer */
-    .lt tfoot tr td { background: #0f172a; border-top: 2px solid #1e293b }
-    .subt td { padding: 12px 16px }
-    .subt td:first-child { padding-left: 22px }
-    .subt-lbl { font-size: 12px; font-weight: 700; color: #64748b; text-align: left }
-    .subt-val { font-size: 15px; font-weight: 800; color: #f1f5f9; text-align: right }
+    .badge-disc {
+      display: inline-block; padding: 2px 6px; border-radius: 4px;
+      font-size: 10px; font-weight: 800; background: #052e16; color: #6ee7b7;
+    }
 
     /* Grand total bar */
-    .gt {
+    .total-bar {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 20px 22px;
-      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+      padding: 18px 20px;
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
     }
-    .gt-l .gt-lbl { font-size: 13px; font-weight: 700; color: #bfdbfe }
-    .gt-l .gt-desc { font-size: 11px; color: #93c5fd; margin-top: 3px }
-    .gt-r .gt-amt  { font-size: 32px; font-weight: 900; color: #fff; letter-spacing: -.02em }
-    .gt-r .gt-sub  { font-size: 11px; color: #93c5fd; text-align: right; margin-top: 2px }
+    .total-lbl { font-size: 13px; font-weight: 700; color: #bfdbfe }
+    .total-desc { font-size: 11px; color: #93c5fd; margin-top: 2px }
+    .total-amt { font-size: 30px; font-weight: 900; color: #fff; letter-spacing: -.02em }
+    .total-sub { font-size: 11px; color: #93c5fd; text-align: right; margin-top: 2px }
 
-    /* ── Partner margin card ── */
-    .pm-card { background: #111827; border-radius: 14px; border: 1px solid #2d1b69; overflow: hidden; display: none }
+    /* Partner margin card */
+    .pm-card {
+      background: #111827; border: 1px solid #2d1b69; border-radius: 14px;
+      overflow: hidden; display: none;
+    }
     .pm-card.open { display: block }
-
-    .pm-hd {
-      padding: 13px 22px; background: #13082b; border-bottom: 1px solid #2d1b69;
+    .pm-header {
+      padding: 12px 20px; background: #13082b; border-bottom: 1px solid #2d1b69;
       display: flex; align-items: center; justify-content: space-between;
     }
-    .pm-hd-title { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #7c3aed }
+    .pm-title { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #7c3aed }
     .pm-badge { background: #2d1b69; color: #c4b5fd; border-radius: 20px; font-size: 11px; font-weight: 700; padding: 3px 10px }
-
     .pm-grid { display: grid; grid-template-columns: repeat(4, 1fr) }
-    .pm-cell { padding: 20px 20px; border-right: 1px solid #1e293b }
+    .pm-cell { padding: 16px 18px; border-right: 1px solid #1e293b }
     .pm-cell:last-child { border-right: none }
     .pm-lbl { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #475569; margin-bottom: 6px }
-    .pm-val { font-size: 20px; font-weight: 900; letter-spacing: -.01em }
+    .pm-val { font-size: 18px; font-weight: 900; letter-spacing: -.01em }
     .pm-sub { font-size: 11px; color: #475569; margin-top: 3px }
-    .c-n { color: #f1f5f9 }
-    .c-p { color: #c4b5fd }
-    .c-g { color: #34d399 }
-    .c-s { color: #94a3b8 }
 
-    .stamp { font-size: 11px; color: #1e293b; text-align: center; margin-top: 24px }
+    .footer { font-size: 11px; color: #1e293b; text-align: center; margin-top: 24px }
 
     noscript { display: block; background: #ef4444; color: #fff; padding: 10px; text-align: center; font-weight: bold }
 
-    @media (max-width: 860px) {
+    @media (max-width: 800px) {
       .app { grid-template-columns: 1fr }
       .sidebar { border-right: none; border-bottom: 1px solid #1e293b }
       .main { padding: 20px 16px }
-      .kpi-row { grid-template-columns: 1fr 1fr }
-      .kpi-row .kpi:last-child { grid-column: span 2 }
+      .summary { grid-template-columns: 1fr }
       .pm-grid { grid-template-columns: 1fr 1fr }
       .pm-cell:nth-child(2) { border-right: none }
-      .pm-cell:nth-child(3), .pm-cell:nth-child(4) { border-top: 1px solid #1e293b }
-      .pm-cell:nth-child(4) { border-right: none }
+      .pm-cell:nth-child(3) { border-top: 1px solid #1e293b }
+      .pm-cell:nth-child(4) { border-top: 1px solid #1e293b; border-right: none }
     }
   </style>
 </head>
@@ -244,91 +196,81 @@
 
   <!-- ════════════════ SIDEBAR ════════════════ -->
   <aside class="sidebar">
-    <div class="s-brand">Anthropic</div>
-    <div class="s-title">Pricing Calculator</div>
+    <div>
+      <div class="brand">Anthropic</div>
+      <div class="app-title">Pricing Calculator</div>
+    </div>
+
+    <hr class="divider" />
 
     <!-- Users -->
-    <div class="s-sec">
-      <div class="s-lbl">Number of Users</div>
-      <input type="number" class="user-input" id="users" min="1" value="10" />
-      <div class="user-hint">Total licensed seats</div>
+    <div class="section">
+      <div class="label">Number of Users</div>
+      <input type="number" class="users-input" id="users" min="1" value="10" />
+      <div class="input-hint">Total licensed seats</div>
     </div>
 
-    <hr class="s-hr" />
+    <hr class="divider" />
 
     <!-- Term -->
-    <div class="s-sec">
-      <div class="s-lbl">Subscription Term</div>
-      <div class="term-grid">
-        <div class="term-pill" data-term="Monthly">
-          <span class="tp-name">Monthly</span>
-          <span class="tp-sub">No commitment</span>
+    <div class="section">
+      <div class="label">Subscription Term</div>
+      <div class="pill-grid">
+        <div class="pill term" data-term="Monthly">
+          <span>Monthly</span>
+          <span class="sub">No commit</span>
         </div>
-        <div class="term-pill active" data-term="Annual">
-          <span class="tp-name">Annual</span>
-          <span class="tp-sub">Best value</span>
+        <div class="pill term active" data-term="Annual">
+          <span>Annual</span>
+          <span class="sub">Best value</span>
         </div>
-        <div class="term-pill" data-term="3-Year">
-          <span class="tp-name">3-Year</span>
-          <span class="tp-sub">Save more</span>
+        <div class="pill term" data-term="3-Year">
+          <span>3-Year</span>
+          <span class="sub">Save more</span>
         </div>
-        <div class="term-pill" data-term="5-Year">
-          <span class="tp-name">5-Year</span>
-          <span class="tp-sub">Max savings</span>
+        <div class="pill term" data-term="5-Year">
+          <span>5-Year</span>
+          <span class="sub">Max savings</span>
         </div>
       </div>
     </div>
 
-    <hr class="s-hr" />
-
-    <!-- Entitlements -->
-    <div class="s-sec">
-      <div class="s-lbl">Package Includes</div>
-      <div class="ent-btn" onclick="toggleEnt()">
-        <span>Show entitlements</span>
-        <span class="ent-arrow" id="entArrow">▾</span>
-      </div>
-      <div class="ent-list" id="entList">
-        <div class="ent-row"><span class="ent-dot"></span>Release &amp; Patch Management</div>
-        <div class="ent-row"><span class="ent-dot"></span>Access Manager</div>
-        <div class="ent-row"><span class="ent-dot"></span>SaaS Hosting</div>
-      </div>
-    </div>
-
-    <hr class="s-hr" />
+    <hr class="divider" />
 
     <!-- Partner -->
-    <div class="s-sec">
-      <div class="s-lbl">Partner Margin</div>
-      <div class="ptog" id="ptog" onclick="togglePartner()">
-        <span class="ptog-lbl">Show Partner Pricing</span>
-        <div class="sw" id="sw"></div>
+    <div class="section">
+      <div class="label">Partner Margin</div>
+      <div class="toggle-row" id="partnerToggle" onclick="togglePartner()">
+        <span class="toggle-label">Show Partner Pricing</span>
+        <div class="switch" id="sw"></div>
       </div>
-      <div class="p-opts" id="pOpts">
-        <div class="p-opts-inner">
-          <div class="p-sublbl">Partner Tier</div>
-          <div class="tier-grid">
-            <div class="tier-pill active" data-tier="registered">
-              <span class="tp-name">Registered</span>
-              <span class="tp-sub">20% / 10%</span>
+      <div class="partner-opts" id="partnerOpts">
+        <div class="section">
+          <div class="label">Partner Tier</div>
+          <div class="pill-grid">
+            <div class="pill tier active" data-tier="registered">
+              <span>Registered</span>
+              <span class="sub">20% / 10%</span>
             </div>
-            <div class="tier-pill" data-tier="silver">
-              <span class="tp-name">Silver</span>
-              <span class="tp-sub">25% / 12%</span>
+            <div class="pill tier" data-tier="silver">
+              <span>Silver</span>
+              <span class="sub">25% / 12%</span>
             </div>
-            <div class="tier-pill" data-tier="gold">
-              <span class="tp-name">Gold</span>
-              <span class="tp-sub">30% / 15%</span>
+            <div class="pill tier" data-tier="gold">
+              <span>Gold</span>
+              <span class="sub">30% / 15%</span>
             </div>
-            <div class="tier-pill" data-tier="platinum">
-              <span class="tp-name">Platinum</span>
-              <span class="tp-sub">35% / 18%</span>
+            <div class="pill tier" data-tier="platinum">
+              <span>Platinum</span>
+              <span class="sub">35% / 18%</span>
             </div>
           </div>
-          <div class="p-sublbl">Deal Type</div>
-          <div class="type-grid">
-            <div class="type-pill active" data-type="new">Net New</div>
-            <div class="type-pill" data-type="renewal">Renewal</div>
+        </div>
+        <div class="section">
+          <div class="label">Deal Type</div>
+          <div class="pill-grid">
+            <div class="pill deal active" data-type="new">Net New</div>
+            <div class="pill deal" data-type="renewal">Renewal</div>
           </div>
         </div>
       </div>
@@ -338,107 +280,79 @@
   <!-- ════════════════ MAIN ════════════════ -->
   <main class="main">
 
-    <div class="pg-hdr">
-      <div class="pg-title">Style Estimate</div>
-      <div class="pg-sub" id="pgSub">—</div>
+    <div class="page-header">
+      <div class="page-title">Pricing Estimate</div>
+      <div class="page-subtitle" id="pageSubtitle">—</div>
     </div>
 
-    <!-- KPI summary row — headline numbers, like a loan calculator -->
-    <div class="kpi-row">
-      <div class="kpi">
-        <div class="kpi-lbl">Per User / Month</div>
-        <div class="kpi-val" id="kpiPupm">—</div>
-        <div class="kpi-sub">Effective rate</div>
+    <!-- Summary cards -->
+    <div class="summary">
+      <div class="sum-card">
+        <div class="sum-lbl">Monthly Total</div>
+        <div class="sum-val" id="sumMonthly">—</div>
+        <div class="sum-sub" id="sumMonthlySub">—</div>
       </div>
-      <div class="kpi">
-        <div class="kpi-lbl">Monthly Total</div>
-        <div class="kpi-val" id="kpiMonthly">—</div>
-        <div class="kpi-sub" id="kpiMonthlySub">—</div>
-      </div>
-      <div class="kpi hi">
-        <div class="kpi-lbl">Total Contract Value</div>
-        <div class="kpi-val" id="kpiTcv">—</div>
-        <div class="kpi-sub" id="kpiTcvSub">—</div>
+      <div class="sum-card accent">
+        <div class="sum-lbl">Total Contract Value</div>
+        <div class="sum-val" id="sumTcv">—</div>
+        <div class="sum-sub" id="sumTcvSub">—</div>
       </div>
     </div>
 
-    <!-- Quote card -->
-    <div class="qcard">
-      <div class="qcard-hd">
-        <span class="qcard-hd-title">Quote — Line Items</span>
-        <span class="qcard-badge" id="termBadge">Annual</span>
+    <!-- Line items -->
+    <div class="estimate">
+      <div class="est-header">
+        <span class="est-title">Line Items</span>
+        <span class="est-badge" id="termBadge">Annual</span>
       </div>
-
-      <table class="lt">
-        <thead>
-          <tr>
-            <th style="width:26%">Product</th>
-            <th>Users</th>
-            <th>List Price<br><small style="font-weight:400;opacity:.55">/user/mo</small></th>
-            <th>Discount</th>
-            <th>Net Price<br><small style="font-weight:400;opacity:.55">/user/mo</small></th>
-            <th>Monthly Cost</th>
-            <th>Term Total</th>
-          </tr>
-        </thead>
-        <tbody id="lineItems"></tbody>
-        <tfoot>
-          <tr class="subt">
-            <td colspan="5" class="subt-lbl">Subtotal</td>
-            <td class="subt-val" id="subtMonthly">—</td>
-            <td class="subt-val" id="subtTerm">—</td>
-          </tr>
-        </tfoot>
-      </table>
-
-      <div class="gt">
-        <div class="gt-l">
-          <div class="gt-lbl">Total Contract Value</div>
-          <div class="gt-desc" id="gtDesc">—</div>
+      <div id="productList"></div>
+      <div class="total-bar">
+        <div>
+          <div class="total-lbl">Total Contract Value</div>
+          <div class="total-desc" id="totalDesc">—</div>
         </div>
-        <div class="gt-r">
-          <div class="gt-amt" id="gtAmt">—</div>
-          <div class="gt-sub" id="gtSub">—</div>
+        <div style="text-align:right">
+          <div class="total-amt" id="totalAmt">—</div>
+          <div class="total-sub" id="totalSub">—</div>
         </div>
       </div>
     </div>
 
     <!-- Partner margin card — appears when partner toggled on -->
     <div class="pm-card" id="pmCard">
-      <div class="pm-hd">
-        <div class="pm-hd-title">Partner Margin</div>
+      <div class="pm-header">
+        <div class="pm-title">Partner Margin</div>
         <div class="pm-badge" id="pmBadge">—</div>
       </div>
       <div class="pm-grid">
         <div class="pm-cell">
           <div class="pm-lbl">List Price (TCV)</div>
-          <div class="pm-val c-n" id="pmTcv">—</div>
+          <div class="pm-val" style="color:#f1f5f9" id="pmTcv">—</div>
           <div class="pm-sub">Customer pays</div>
         </div>
         <div class="pm-cell">
           <div class="pm-lbl">Your Margin</div>
-          <div class="pm-val c-p" id="pmPct">—</div>
+          <div class="pm-val" style="color:#c4b5fd" id="pmPct">—</div>
           <div class="pm-sub" id="pmPctSub">—</div>
         </div>
         <div class="pm-cell">
           <div class="pm-lbl">You Earn</div>
-          <div class="pm-val c-g" id="pmEarn">—</div>
-          <div class="pm-sub">Gross margin on deal</div>
+          <div class="pm-val" style="color:#34d399" id="pmEarn">—</div>
+          <div class="pm-sub">Gross margin</div>
         </div>
         <div class="pm-cell">
-          <div class="pm-lbl">Partner Cost</div>
-          <div class="pm-val c-s" id="pmCost">—</div>
-          <div class="pm-sub">Your cost to Anthropic</div>
+          <div class="pm-lbl">Your Cost</div>
+          <div class="pm-val" style="color:#94a3b8" id="pmCost">—</div>
+          <div class="pm-sub">Cost to Anthropic</div>
         </div>
       </div>
     </div>
 
-    <div class="stamp">Build 2025-09-08 · Application Workspace Pricing</div>
+    <div class="footer">Build 2025-09-08 · Application Workspace Pricing</div>
   </main>
 </div>
 
 <script>
-// Pricing values are per-user per-month (term totals divided by months)
 const PRICING = {
   Monthly: { base: 2.95,       rp: 1.0,        am: 0.5,        saas: 1.1,        months: 1  },
   Annual:  { base: 32.2/12,    rp: 11.0/12,    am: 5.32/12,    saas: 13.2/12,    months: 12 },
@@ -446,7 +360,6 @@ const PRICING = {
  "5-Year": { base: 147.7/60,   rp: 51.0/60,    am: 25.5/60,    saas: 66.0/60,    months: 60 }
 };
 
-// Undiscounted baseline (always Monthly rates)
 const LIST = { base: 2.95, rp: 1.0, am: 0.5, saas: 1.1 };
 
 const PARTNER_MARGINS = {
@@ -457,9 +370,9 @@ const PARTNER_MARGINS = {
 };
 
 const PRODUCTS = [
-  { key: "base", name: "Application Workspace", desc: "Core platform license"    },
-  { key: "rp",   name: "Release & Patch",       desc: "Update management"        },
-  { key: "am",   name: "Access Manager",        desc: "Identity & access control" },
+  { key: "base", name: "Application Workspace", desc: "Core platform license"       },
+  { key: "rp",   name: "Release & Patch",       desc: "Update management"           },
+  { key: "am",   name: "Access Manager",        desc: "Identity & access control"   },
   { key: "saas", name: "SaaS Hosting",          desc: "Managed cloud infrastructure" }
 ];
 
@@ -481,93 +394,83 @@ function calc() {
   const { users } = state;
   const months = p.months;
 
-  // Total per-user/month across all products
   const totalPupm = PRODUCTS.reduce((s, pr) => s + (p[pr.key] || 0), 0);
   const monthlyTotal = totalPupm * users;
   const tcv = monthlyTotal * months;
 
-  // ── KPI cards
-  document.getElementById("kpiPupm").textContent = fmt(totalPupm);
-  document.getElementById("kpiMonthly").textContent = fmt(monthlyTotal);
-  document.getElementById("kpiMonthlySub").textContent =
-    users + " user" + (users !== 1 ? "s" : "") + " × " + fmt(totalPupm) + "/u";
-  document.getElementById("kpiTcv").textContent = fmt(tcv);
-  document.getElementById("kpiTcvSub").textContent = TERM_LABELS[state.term];
+  // Summary cards
+  document.getElementById("sumMonthly").textContent    = fmt(monthlyTotal);
+  document.getElementById("sumMonthlySub").textContent = users + " user" + (users !== 1 ? "s" : "") + " × " + fmt(totalPupm) + "/u";
+  document.getElementById("sumTcv").textContent        = fmt(tcv);
+  document.getElementById("sumTcvSub").textContent     = TERM_LABELS[state.term];
 
-  // ── Page header
-  document.getElementById("pgSub").textContent =
-    users + " user" + (users !== 1 ? "s" : "") + "  ·  " + TERM_LABELS[state.term];
-  document.getElementById("termBadge").textContent = TERM_LABELS[state.term];
+  // Page header
+  document.getElementById("pageSubtitle").textContent = users + " user" + (users !== 1 ? "s" : "") + "  ·  " + TERM_LABELS[state.term];
+  document.getElementById("termBadge").textContent    = TERM_LABELS[state.term];
 
-  // ── Line items
-  const tbody = document.getElementById("lineItems");
-  tbody.innerHTML = "";
-
+  // Product rows
+  const list = document.getElementById("productList");
+  list.innerHTML = "";
   PRODUCTS.forEach(pr => {
     const listRate = LIST[pr.key];
     const netRate  = p[pr.key];
     const isIncl   = netRate === 0;
     const discR    = (!isIncl && listRate > 0) ? (1 - netRate / listRate) : 0;
     const hasDisc  = discR > 0.001;
-    const monthly  = netRate * users;
-    const termTot  = monthly * months;
+    const termTot  = netRate * users * months;
 
-    const discCell = isIncl
+    const badge = isIncl
       ? `<span class="badge-incl">INCL.</span>`
       : hasDisc
         ? `<span class="badge-disc">-${Math.round(discR * 100)}%</span>`
-        : `<span style="color:#334155">—</span>`;
+        : '';
 
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>
-        <div class="prod-n">${pr.name}</div>
-        <div class="prod-d">${pr.desc}</div>
-      </td>
-      <td>${users.toLocaleString()}</td>
-      <td class="list-x">${fmt(listRate)}</td>
-      <td>${discCell}</td>
-      <td>${isIncl ? '<span style="color:#475569">$0.00</span>' : `<span class="net-v">${fmt(netRate)}</span>`}</td>
-      <td>${isIncl ? '<span style="color:#475569">$0.00</span>' : fmt(monthly)}</td>
-      <td>${isIncl ? '<span style="color:#475569">$0.00</span>' : `<span class="term-v">${fmt(termTot)}</span>`}</td>
+    const row = document.createElement("div");
+    row.className = "product-row";
+    row.innerHTML = `
+      <div>
+        <div class="prod-name">${pr.name}</div>
+        <div class="prod-desc">${pr.desc}</div>
+      </div>
+      <div class="prod-rate">
+        ${badge}
+        ${!isIncl ? `<div style="margin-top:3px">${fmt(netRate)}/user/mo</div>` : ''}
+      </div>
+      <div class="prod-total${isIncl ? ' zero' : ''}">${isIncl ? '$0.00' : fmt(termTot)}</div>
     `;
-    tbody.appendChild(tr);
+    list.appendChild(row);
   });
 
-  // ── Subtotals + grand total
-  document.getElementById("subtMonthly").textContent = fmt(monthlyTotal);
-  document.getElementById("subtTerm").textContent    = fmt(tcv);
-  document.getElementById("gtAmt").textContent       = fmt(tcv);
-  document.getElementById("gtDesc").textContent      = TERM_LABELS[state.term] + " contract";
-  document.getElementById("gtSub").textContent       = fmt(monthlyTotal) + "/mo × " + months + " months";
+  // Grand total
+  document.getElementById("totalAmt").textContent  = fmt(tcv);
+  document.getElementById("totalDesc").textContent = TERM_LABELS[state.term] + " contract";
+  document.getElementById("totalSub").textContent  = fmt(monthlyTotal) + "/mo × " + months + " mo";
 
-  // ── Partner margin
+  // Partner margin
   if (state.partnerOn) {
-    const mp  = PARTNER_MARGINS[state.tier][state.dealType];
+    const mp   = PARTNER_MARGINS[state.tier][state.dealType];
     const earn = tcv * mp;
     const cost = tcv - earn;
-    const tl = state.tier.charAt(0).toUpperCase() + state.tier.slice(1);
-    const dl = state.dealType === "new" ? "Net New" : "Renewal";
-
-    document.getElementById("pmBadge").textContent    = tl + " · " + dl;
-    document.getElementById("pmTcv").textContent      = fmt(tcv);
-    document.getElementById("pmPct").textContent      = pctStr(mp);
-    document.getElementById("pmPctSub").textContent   = tl + " tier · " + dl;
-    document.getElementById("pmEarn").textContent     = fmt(earn);
-    document.getElementById("pmCost").textContent     = fmt(cost);
+    const tl   = state.tier.charAt(0).toUpperCase() + state.tier.slice(1);
+    const dl   = state.dealType === "new" ? "Net New" : "Renewal";
+    document.getElementById("pmBadge").textContent  = tl + " · " + dl;
+    document.getElementById("pmTcv").textContent    = fmt(tcv);
+    document.getElementById("pmPct").textContent    = pctStr(mp);
+    document.getElementById("pmPctSub").textContent = tl + " tier · " + dl;
+    document.getElementById("pmEarn").textContent   = fmt(earn);
+    document.getElementById("pmCost").textContent   = fmt(cost);
   }
 }
 
-// ── Event wiring
-
+// Event wiring
 document.getElementById("users").addEventListener("input", e => {
   state.users = Math.max(1, parseInt(e.target.value) || 1);
   calc();
 });
 
-document.querySelectorAll(".term-pill").forEach(el => {
+document.querySelectorAll(".pill.term").forEach(el => {
   el.addEventListener("click", () => {
-    document.querySelectorAll(".term-pill").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".pill.term").forEach(p => p.classList.remove("active"));
     el.classList.add("active");
     state.term = el.dataset.term;
     calc();
@@ -577,36 +480,29 @@ document.querySelectorAll(".term-pill").forEach(el => {
 function togglePartner() {
   state.partnerOn = !state.partnerOn;
   document.getElementById("sw").classList.toggle("on", state.partnerOn);
-  document.getElementById("ptog").classList.toggle("on", state.partnerOn);
-  document.getElementById("pOpts").classList.toggle("open", state.partnerOn);
+  document.getElementById("partnerToggle").classList.toggle("on", state.partnerOn);
+  document.getElementById("partnerOpts").classList.toggle("open", state.partnerOn);
   document.getElementById("pmCard").classList.toggle("open", state.partnerOn);
   calc();
 }
 
-document.querySelectorAll(".tier-pill").forEach(el => {
+document.querySelectorAll(".pill.tier").forEach(el => {
   el.addEventListener("click", () => {
-    document.querySelectorAll(".tier-pill").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".pill.tier").forEach(p => p.classList.remove("active"));
     el.classList.add("active");
     state.tier = el.dataset.tier;
     calc();
   });
 });
 
-document.querySelectorAll(".type-pill").forEach(el => {
+document.querySelectorAll(".pill.deal").forEach(el => {
   el.addEventListener("click", () => {
-    document.querySelectorAll(".type-pill").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".pill.deal").forEach(p => p.classList.remove("active"));
     el.classList.add("active");
     state.dealType = el.dataset.type;
     calc();
   });
 });
-
-let entOpen = false;
-function toggleEnt() {
-  entOpen = !entOpen;
-  document.getElementById("entList").classList.toggle("open", entOpen);
-  document.getElementById("entArrow").style.transform = entOpen ? "rotate(180deg)" : "";
-}
 
 calc();
 </script>
