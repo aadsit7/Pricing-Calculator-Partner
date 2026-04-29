@@ -5,186 +5,472 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Application Workspace Pricing</title>
   <style>
-    body { margin:0; background:#0b0f14; color:#e5e7eb; font:16px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto }
-    .wrap { max-width:960px; margin:0 auto; padding:20px }
-    .card { background:#111827; border-radius:16px; padding:24px; margin-bottom:20px; box-shadow:0 2px 6px rgba(0,0,0,0.3) }
-    h1, h2 { margin:0 0 12px; font-size:20px }
-    label { font-weight:600; display:block; margin-bottom:6px }
-    input, select { width:100%; padding:10px; border-radius:8px; background:#1f2937; color:#fff; border:1px solid #374151 }
-    .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px }
-    .tabs { display:flex; margin-bottom:12px; }
-    .tab { flex:1; padding:12px; text-align:center; background:#1f2937; cursor:pointer; border-radius:8px 8px 0 0 }
-    .tab.active { background:#2563eb }
-    .content { display:none }
-    .content.active { display:block }
-    .price-grid { display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:16px }
-    .price-grid div { padding:6px 0; border-bottom:1px dotted #374151 }
-    .total { font-weight:700; font-size:18px }
-    .expand-toggle { cursor:pointer; font-size:14px; color:#60a5fa; margin-top:8px }
-    .entitlements { display:none; margin-top:10px; font-size:14px }
-    .entitlements div { margin:4px 0 }
-    .right { text-align:right }
-    .note { color:#9ca3af; font-size:13px; margin-top:10px }
-    .stamp { font-size:11px; color:#555; margin-top:40px; text-align:center }
-    table { width:100%; border-collapse:collapse; margin-top:16px }
-    th, td { padding:8px 12px; border-bottom:1px solid #374151; text-align:left }
-    th { background:#1f2937 }
-    noscript { display:block; background:#ef4444; color:#fff; padding:10px; text-align:center; font-weight:bold }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
+    body { background: #0b0f14; color: #e5e7eb; font: 15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto; min-height: 100vh }
+
+    /* ── Layout ── */
+    .layout { display: grid; grid-template-columns: 320px 1fr; min-height: 100vh }
+
+    /* ── Left Panel ── */
+    .left-panel { background: #111827; border-right: 1px solid #1f2937; padding: 28px 24px; display: flex; flex-direction: column; gap: 28px; overflow-y: auto }
+    .brand { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6b7280 }
+    .panel-title { font-size: 20px; font-weight: 700; color: #f9fafb; margin-bottom: 4px }
+    .panel-sub { font-size: 13px; color: #6b7280 }
+
+    /* ── Section ── */
+    .section-label { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #4b5563; margin-bottom: 10px }
+
+    /* ── Field ── */
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px }
+    .field:last-child { margin-bottom: 0 }
+    .field label { font-size: 13px; font-weight: 600; color: #d1d5db }
+    .field input, .field select {
+      width: 100%; padding: 9px 12px; border-radius: 8px;
+      background: #1f2937; color: #f9fafb; border: 1px solid #374151;
+      font-size: 14px; outline: none; transition: border-color .15s
+    }
+    .field input:focus, .field select:focus { border-color: #3b82f6 }
+
+    /* ── Term pills ── */
+    .term-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+    .pill {
+      padding: 9px 4px; text-align: center; border-radius: 8px; cursor: pointer;
+      font-size: 13px; font-weight: 600; border: 1.5px solid #374151;
+      background: #1f2937; color: #9ca3af; transition: all .15s; user-select: none
+    }
+    .pill.active { background: #1d4ed8; border-color: #3b82f6; color: #fff }
+    .pill:hover:not(.active) { border-color: #4b5563; color: #d1d5db }
+
+    /* ── Partner toggle ── */
+    .partner-toggle { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; background: #1f2937; border: 1.5px solid #374151; cursor: pointer; transition: border-color .15s }
+    .partner-toggle.on { border-color: #3b82f6; background: #1e3a5f }
+    .partner-toggle .tog-label { font-size: 13px; font-weight: 600; color: #d1d5db; flex: 1 }
+    .toggle-switch { width: 36px; height: 20px; border-radius: 10px; background: #374151; position: relative; transition: background .2s; flex-shrink: 0 }
+    .toggle-switch.on { background: #3b82f6 }
+    .toggle-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .2s }
+    .toggle-switch.on::after { left: 19px }
+
+    /* ── Partner tier pills ── */
+    .tier-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px }
+    .tier-pill {
+      padding: 8px 4px; text-align: center; border-radius: 8px; cursor: pointer;
+      font-size: 12px; font-weight: 600; border: 1.5px solid #374151;
+      background: #1f2937; color: #9ca3af; transition: all .15s; user-select: none
+    }
+    .tier-pill.active { border-color: #8b5cf6; background: #2e1065; color: #c4b5fd }
+    .tier-pill:hover:not(.active) { border-color: #4b5563; color: #d1d5db }
+    .tier-section { display: none }
+    .tier-section.visible { display: block }
+    .tier-type-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px }
+    .tier-type-pill {
+      padding: 8px 4px; text-align: center; border-radius: 8px; cursor: pointer;
+      font-size: 12px; font-weight: 600; border: 1.5px solid #374151;
+      background: #1f2937; color: #9ca3af; transition: all .15s; user-select: none
+    }
+    .tier-type-pill.active { border-color: #10b981; background: #052e16; color: #6ee7b7 }
+
+    /* ── Entitlements ── */
+    .entitlement-toggle { font-size: 12px; color: #60a5fa; cursor: pointer; user-select: none; margin-top: 4px }
+    .entitlements { display: none; margin-top: 8px }
+    .entitlements.open { display: block }
+    .ent-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #9ca3af; padding: 4px 0 }
+    .ent-dot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; flex-shrink: 0 }
+
+    /* ── Right Panel (Estimate) ── */
+    .right-panel { padding: 36px 40px; background: #0d1117; overflow-y: auto }
+    .estimate-header { margin-bottom: 32px }
+    .estimate-title { font-size: 26px; font-weight: 800; color: #f9fafb; letter-spacing: -.02em }
+    .estimate-meta { font-size: 13px; color: #4b5563; margin-top: 4px }
+
+    /* ── Estimate card ── */
+    .estimate-card { background: #111827; border-radius: 16px; border: 1px solid #1f2937; overflow: hidden; margin-bottom: 20px }
+    .estimate-card-header { padding: 16px 24px; background: #161d2b; border-bottom: 1px solid #1f2937; display: flex; align-items: center; justify-content: space-between }
+    .estimate-card-header h3 { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6b7280 }
+    .estimate-card-body { padding: 0 }
+
+    /* ── Line items table ── */
+    .line-table { width: 100%; border-collapse: collapse }
+    .line-table thead tr { border-bottom: 1px solid #1f2937 }
+    .line-table th { padding: 10px 24px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #4b5563; text-align: right; white-space: nowrap }
+    .line-table th:first-child { text-align: left }
+    .line-table td { padding: 14px 24px; font-size: 14px; color: #d1d5db; text-align: right; border-bottom: 1px solid #1a2233; vertical-align: top }
+    .line-table td:first-child { text-align: left }
+    .line-table tr:last-child td { border-bottom: none }
+    .line-table tbody tr:hover td { background: #161d2b }
+    .product-name { font-weight: 600; color: #f9fafb; font-size: 14px }
+    .product-desc { font-size: 12px; color: #4b5563; margin-top: 2px }
+    .list-price-cell { color: #6b7280; text-decoration: line-through; font-size: 13px }
+    .disc-price-cell { color: #f9fafb; font-weight: 600 }
+    .total-cell { color: #f9fafb; font-weight: 700 }
+    .badge-discount { display: inline-block; background: #052e16; color: #6ee7b7; border-radius: 4px; font-size: 11px; font-weight: 700; padding: 1px 5px; margin-left: 6px; vertical-align: middle }
+
+    /* ── Subtotal row ── */
+    .subtotal-row td { background: #0f172a; padding: 12px 24px; border-top: 2px solid #1f2937 }
+    .subtotal-label { font-size: 13px; font-weight: 700; color: #9ca3af; text-align: left }
+    .subtotal-value { font-size: 18px; font-weight: 800; color: #f9fafb; text-align: right }
+
+    /* ── Grand total ── */
+    .grand-total-block { background: #1d4ed8; border-radius: 0 0 16px 16px; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between }
+    .grand-total-label { font-size: 15px; font-weight: 700; color: #bfdbfe }
+    .grand-total-term { font-size: 12px; color: #93c5fd; margin-top: 2px }
+    .grand-total-value { font-size: 28px; font-weight: 800; color: #fff }
+    .grand-total-sub { font-size: 12px; color: #93c5fd; text-align: right }
+
+    /* ── Partner margin card ── */
+    .partner-card { background: #111827; border-radius: 16px; border: 1px solid #2d1b69; overflow: hidden; margin-bottom: 20px; display: none }
+    .partner-card.visible { display: block }
+    .partner-card-header { padding: 16px 24px; background: #1a0f3c; border-bottom: 1px solid #2d1b69; display: flex; align-items: center; justify-content: space-between }
+    .partner-card-header h3 { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8b5cf6 }
+    .partner-badge { background: #2d1b69; color: #c4b5fd; border-radius: 20px; font-size: 11px; font-weight: 700; padding: 3px 10px }
+
+    .margin-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; border-bottom: 1px solid #1f2937 }
+    .margin-cell { padding: 20px 24px; border-right: 1px solid #1f2937 }
+    .margin-cell:last-child { border-right: none }
+    .margin-cell-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #4b5563; margin-bottom: 6px }
+    .margin-cell-value { font-size: 22px; font-weight: 800; color: #f9fafb }
+    .margin-cell-sub { font-size: 12px; color: #6b7280; margin-top: 3px }
+    .margin-highlight { color: #a78bfa }
+    .margin-earn { color: #34d399 }
+
+    /* ── Stamp ── */
+    .stamp { font-size: 11px; color: #374151; margin-top: 32px; text-align: center }
+
+    noscript { display: block; background: #ef4444; color: #fff; padding: 10px; text-align: center; font-weight: bold }
+
+    @media (max-width: 768px) {
+      .layout { grid-template-columns: 1fr }
+      .left-panel { border-right: none; border-bottom: 1px solid #1f2937 }
+      .right-panel { padding: 24px 20px }
+      .margin-grid { grid-template-columns: 1fr }
+      .margin-cell { border-right: none; border-bottom: 1px solid #1f2937 }
+    }
   </style>
 </head>
 <body>
 <noscript>This calculator requires JavaScript to function properly.</noscript>
-<div class="wrap">
-  <div class="card">
-    <h1>Application Workspace Pricing</h1>
-    <div class="grid">
-      <div>
-        <label for="users">User count</label>
+
+<div class="layout">
+
+  <!-- ════ LEFT PANEL ════ -->
+  <aside class="left-panel">
+    <div>
+      <div class="brand">Anthropic</div>
+      <div class="panel-title" style="margin-top:10px">Pricing Calculator</div>
+      <div class="panel-sub">Configure your quote below</div>
+    </div>
+
+    <!-- Seat count -->
+    <div>
+      <div class="section-label">Seats</div>
+      <div class="field">
+        <label for="users">Number of Users</label>
         <input type="number" id="users" min="1" value="10" />
       </div>
-      <div>
-        <label for="term">Term</label>
-        <select id="term">
-          <option value="Monthly">Month-to-Month</option>
-          <option value="Annual" selected>Annual</option>
-          <option value="3-Year">3-Year</option>
-          <option value="5-Year">5-Year</option>
-        </select>
+    </div>
+
+    <!-- Term -->
+    <div>
+      <div class="section-label">Subscription Term</div>
+      <div class="term-pills">
+        <div class="pill" data-term="Monthly">Monthly</div>
+        <div class="pill active" data-term="Annual">Annual</div>
+        <div class="pill" data-term="3-Year">3-Year</div>
+        <div class="pill" data-term="5-Year">5-Year</div>
       </div>
-    </div>
-    <div class="expand-toggle" onclick="toggleEntitlements()">View included entitlements ▾</div>
-    <div class="entitlements" id="entitlementList">
-      <div>✔ Release & Patch</div>
-      <div>✔ Access Manager</div>
-      <div>✔ SaaS Hosting</div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="tabs">
-      <div class="tab active" onclick="switchTab('quote')">Customer Pricing</div>
-      <div class="tab" onclick="switchTab('partner')">Partner Margin</div>
+      <div id="termDiscount" style="margin-top:10px; font-size:12px; color:#6ee7b7; display:none"></div>
     </div>
 
-    <div id="quote" class="content active">
-      <h2>Quote</h2>
-      <div class="price-grid">
-        <div>Per-user monthly</div><div id="perUser">—</div>
-        <div>User count</div><div id="userQty">—</div>
-        <div class="total">Total monthly</div><div class="total" id="totalMonthly">—</div>
-        <div>Total per term</div><div id="totalFull">—</div>
+    <!-- Included entitlements -->
+    <div>
+      <div class="section-label">Included in Package</div>
+      <div class="entitlement-toggle" onclick="toggleEntitlements()">Show included entitlements ▾</div>
+      <div class="entitlements" id="entitlementList">
+        <div class="ent-item"><span class="ent-dot"></span>Release &amp; Patch Management</div>
+        <div class="ent-item"><span class="ent-dot"></span>Access Manager</div>
+        <div class="ent-item"><span class="ent-dot"></span>SaaS Hosting</div>
       </div>
     </div>
 
-    <div id="partner" class="content">
-      <h2>Partner Margin</h2>
-      <div class="tabs">
-        <div class="tab active" onclick="switchPartner('new')">Net New</div>
-        <div class="tab" onclick="switchPartner('renewal')">Renewal</div>
+    <!-- Partner -->
+    <div>
+      <div class="section-label">Partner Options</div>
+      <div class="partner-toggle" id="partnerToggle" onclick="togglePartner()">
+        <span class="tog-label">Add Partner Margin</span>
+        <div class="toggle-switch" id="toggleSwitch"></div>
       </div>
 
-      <div id="partnerNew" class="content active">
-        <table>
+      <div class="tier-section" id="tierSection">
+        <div style="font-size:12px; color:#9ca3af; margin-top:12px; margin-bottom:6px; font-weight:600">Partner Tier</div>
+        <div class="tier-pills">
+          <div class="tier-pill active" data-tier="registered">Registered</div>
+          <div class="tier-pill" data-tier="silver">Silver</div>
+          <div class="tier-pill" data-tier="gold">Gold</div>
+          <div class="tier-pill" data-tier="platinum">Platinum</div>
+        </div>
+        <div style="font-size:12px; color:#9ca3af; margin-top:14px; margin-bottom:6px; font-weight:600">Deal Type</div>
+        <div class="tier-type-pills">
+          <div class="tier-type-pill active" data-type="new">Net New</div>
+          <div class="tier-type-pill" data-type="renewal">Renewal</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ════ RIGHT PANEL ════ -->
+  <main class="right-panel">
+    <div class="estimate-header">
+      <div class="estimate-title">Style Estimate</div>
+      <div class="estimate-meta" id="estimateMeta">—</div>
+    </div>
+
+    <!-- Line Items Card -->
+    <div class="estimate-card">
+      <div class="estimate-card-header">
+        <h3>Line Items</h3>
+        <span id="termBadge" style="font-size:12px; color:#60a5fa; font-weight:600"></span>
+      </div>
+      <div class="estimate-card-body">
+        <table class="line-table">
           <thead>
-            <tr><th>Users</th><th>List Price</th><th>Partner Price</th><th>Total</th></tr>
-          </thead>
-          <tbody>
             <tr>
-              <td id="pnewUsers">—</td>
-              <td id="pnewList">—</td>
-              <td id="pnewPrice">—</td>
-              <td id="pnewTotal">—</td>
+              <th style="width:30%">Product</th>
+              <th>Qty</th>
+              <th>List Price<br><span style="font-weight:400;color:#374151">/user/mo</span></th>
+              <th>Discounted<br><span style="font-weight:400;color:#374151">/user/mo</span></th>
+              <th>Total Cost</th>
             </tr>
-          </tbody>
+          </thead>
+          <tbody id="lineItems"></tbody>
+          <tfoot>
+            <tr class="subtotal-row">
+              <td colspan="4" class="subtotal-label">Subtotal (per month)</td>
+              <td class="subtotal-value" id="subtotalValue">—</td>
+            </tr>
+          </tfoot>
         </table>
       </div>
-
-      <div id="partnerRenewal" class="content">
-        <table>
-          <thead>
-            <tr><th>Users</th><th>List Price</th><th>Partner Price</th><th>Total</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td id="prenewUsers">—</td>
-              <td id="prenewList">—</td>
-              <td id="prenewPrice">—</td>
-              <td id="prenewTotal">—</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="grand-total-block">
+        <div>
+          <div class="grand-total-label">Total Contract Value</div>
+          <div class="grand-total-term" id="grandTotalTerm">—</div>
+        </div>
+        <div>
+          <div class="grand-total-value" id="grandTotalValue">—</div>
+          <div class="grand-total-sub" id="grandTotalSub">—</div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="stamp">Build 2025-09-08</div>
+    <!-- Partner Margin Card -->
+    <div class="partner-card" id="partnerCard">
+      <div class="partner-card-header">
+        <h3>Partner Margin</h3>
+        <span class="partner-badge" id="partnerBadge">Registered · Net New</span>
+      </div>
+      <div class="margin-grid">
+        <div class="margin-cell">
+          <div class="margin-cell-label">List Price (TCV)</div>
+          <div class="margin-cell-value" id="mListPrice">—</div>
+          <div class="margin-cell-sub">Customer total contract value</div>
+        </div>
+        <div class="margin-cell">
+          <div class="margin-cell-label">Margin %</div>
+          <div class="margin-cell-value margin-highlight" id="mMarginPct">—</div>
+          <div class="margin-cell-sub" id="mMarginSub">—</div>
+        </div>
+        <div class="margin-cell">
+          <div class="margin-cell-label">You Earn</div>
+          <div class="margin-cell-value margin-earn" id="mEarn">—</div>
+          <div class="margin-cell-sub" id="mPartnerCost">Partner cost: —</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stamp">Build 2025-09-08 · Application Workspace Pricing</div>
+  </main>
 </div>
 
 <script>
+// ── Pricing data ──
+// base, rp, am, saas are per-user per-month amounts for that term
+// months = contract length
 const PRICING = {
-  "Monthly":     { base: 2.95, rp: 1.0, am: 0.5, saas: 1.1, months: 1 },
-  "Annual":      { base: 32.2, rp: 11.0, am: 5.32, saas: 13.2, months: 12 },
-  "3-Year":      { base: 90.0, rp: 31.0, am: 0, saas: 39.6, months: 36 },
-  "5-Year":      { base: 147.7, rp: 51.0, am: 25.5, saas: 66.0, months: 60 }
+  "Monthly": { base: 2.95, rp: 1.0,  am: 0.5,  saas: 1.1,  months: 1,  label: "Month-to-Month" },
+  "Annual":  { base: 32.2/12, rp: 11.0/12, am: 5.32/12, saas: 13.2/12, months: 12, label: "Annual (12 months)" },
+  "3-Year":  { base: 90.0/36, rp: 31.0/36, am: 0,        saas: 39.6/36, months: 36, label: "3-Year (36 months)" },
+  "5-Year":  { base: 147.7/60, rp: 51.0/60, am: 25.5/60, saas: 66.0/60, months: 60, label: "5-Year (60 months)" }
+};
+
+// List prices (Monthly rates — before term discount)
+const LIST = { base: 2.95, rp: 1.0, am: 0.5, saas: 1.1 };
+
+// Partner margins
+const PARTNER_MARGINS = {
+  registered: { new: 0.20, renewal: 0.10 },
+  silver:     { new: 0.25, renewal: 0.12 },
+  gold:       { new: 0.30, renewal: 0.15 },
+  platinum:   { new: 0.35, renewal: 0.18 }
+};
+
+const PRODUCTS = [
+  { key: "base", name: "Application Workspace",  desc: "Core platform" },
+  { key: "rp",   name: "Release & Patch",         desc: "Update management" },
+  { key: "am",   name: "Access Manager",          desc: "Identity & access" },
+  { key: "saas", name: "SaaS Hosting",            desc: "Managed infrastructure" }
+];
+
+// State
+let state = {
+  users: 10,
+  term: "Annual",
+  partnerOn: false,
+  tier: "registered",
+  dealType: "new"
 };
 
 function fmt(n) {
-  return n === null || isNaN(n) ? "—" : new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(n);
+  return (n === null || isNaN(n)) ? "—"
+    : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2 }).format(n);
 }
+
+function fmtPct(p) { return (p * 100).toFixed(0) + "%" }
 
 function calc() {
-  const users = parseInt(document.getElementById("users").value) || 0;
-  const term = document.getElementById("term").value;
-  const p = PRICING[term];
-  const totalPerUser = p.base + p.rp + (p.am || 0) + p.saas;
-  const totalMonthly = totalPerUser * users;
-  const totalFull = (totalPerUser * users) * (p.months / 12);
+  const p = PRICING[state.term];
+  const users = state.users;
+  const months = p.months;
 
-  document.getElementById("perUser").textContent = fmt(totalPerUser);
-  document.getElementById("userQty").textContent = users;
-  document.getElementById("totalMonthly").textContent = fmt(totalMonthly);
-  document.getElementById("totalFull").textContent = fmt(totalFull);
+  // Monthly per-user discounted rates
+  const discounted = {
+    base: p.base, rp: p.rp, am: p.am, saas: p.saas
+  };
 
-  const msrp = totalFull;
-  const marginNew = msrp * 0.30;
-  const partnerCostNew = msrp - marginNew;
-  const marginRenew = msrp * 0.15;
-  const partnerCostRenew = msrp - marginRenew;
+  // Total monthly cost (discounted per user * users)
+  let totalMonthly = 0;
+  PRODUCTS.forEach(prod => { totalMonthly += (discounted[prod.key] || 0) * users });
 
-  document.getElementById("pnewUsers").textContent = users;
-  document.getElementById("pnewList").textContent = fmt(msrp);
-  document.getElementById("pnewPrice").textContent = fmt(partnerCostNew);
-  document.getElementById("pnewTotal").textContent = fmt(partnerCostNew);
+  // Total contract value
+  const tcv = totalMonthly * months;
 
-  document.getElementById("prenewUsers").textContent = users;
-  document.getElementById("prenewList").textContent = fmt(msrp);
-  document.getElementById("prenewPrice").textContent = fmt(partnerCostRenew);
-  document.getElementById("prenewTotal").textContent = fmt(partnerCostRenew);
+  // Render line items
+  const tbody = document.getElementById("lineItems");
+  tbody.innerHTML = "";
+  PRODUCTS.forEach(prod => {
+    const listPpm = LIST[prod.key];       // list $/user/mo
+    const discPpm = discounted[prod.key]; // discounted $/user/mo
+    const totalCost = discPpm * users * months;
+    const hasDiscount = prod.key !== "base" || state.term !== "Monthly";
+
+    // Determine if there's a visible discount vs list
+    const isDiscounted = Math.abs(discPpm - listPpm) > 0.001;
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>
+        <div class="product-name">${prod.name}</div>
+        <div class="product-desc">${prod.desc}</div>
+      </td>
+      <td>${users.toLocaleString()}</td>
+      <td class="list-price-cell">${fmt(listPpm)}</td>
+      <td class="disc-price-cell">${fmt(discPpm)}${isDiscounted ? `<span class="badge-discount">-${Math.round((1-discPpm/listPpm)*100)}%</span>` : ""}</td>
+      <td class="total-cell">${fmt(totalCost)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Subtotal / totals
+  document.getElementById("subtotalValue").textContent = fmt(totalMonthly);
+  document.getElementById("grandTotalValue").textContent = fmt(tcv);
+  document.getElementById("grandTotalTerm").textContent = p.label;
+  document.getElementById("grandTotalSub").textContent = `${fmt(totalMonthly)}/mo × ${months} months`;
+  document.getElementById("termBadge").textContent = p.label;
+  document.getElementById("estimateMeta").textContent =
+    `${users.toLocaleString()} user${users !== 1 ? "s" : ""} · ${p.label}`;
+
+  // Term discount badge on left
+  const termDiscEl = document.getElementById("termDiscount");
+  if (state.term !== "Monthly") {
+    const savePct = Math.round((1 - (p.base / LIST.base)) * 100);
+    termDiscEl.style.display = "block";
+    termDiscEl.textContent = `✓ Term discount applied`;
+  } else {
+    termDiscEl.style.display = "none";
+  }
+
+  // Partner margin
+  if (state.partnerOn) {
+    const margins = PARTNER_MARGINS[state.tier];
+    const marginPct = margins[state.dealType];
+    const earned = tcv * marginPct;
+    const partnerCost = tcv - earned;
+
+    document.getElementById("mListPrice").textContent = fmt(tcv);
+    document.getElementById("mMarginPct").textContent = fmtPct(marginPct);
+    document.getElementById("mMarginSub").textContent =
+      state.tier.charAt(0).toUpperCase() + state.tier.slice(1) + " · " +
+      (state.dealType === "new" ? "Net New" : "Renewal");
+    document.getElementById("mEarn").textContent = fmt(earned);
+    document.getElementById("mPartnerCost").textContent = "Partner cost: " + fmt(partnerCost);
+    document.getElementById("partnerBadge").textContent =
+      state.tier.charAt(0).toUpperCase() + state.tier.slice(1) + " · " +
+      (state.dealType === "new" ? "Net New" : "Renewal");
+  }
 }
 
-function switchTab(id) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
-  document.querySelector(`.tab[onclick*='${id}']`).classList.add('active');
-  document.getElementById(id).classList.add('active');
+// ── Event wiring ──
+
+document.getElementById("users").addEventListener("input", e => {
+  state.users = parseInt(e.target.value) || 1;
+  calc();
+});
+
+// Term pills
+document.querySelectorAll(".pill[data-term]").forEach(pill => {
+  pill.addEventListener("click", () => {
+    document.querySelectorAll(".pill[data-term]").forEach(p => p.classList.remove("active"));
+    pill.classList.add("active");
+    state.term = pill.dataset.term;
+    calc();
+  });
+});
+
+// Partner toggle
+function togglePartner() {
+  state.partnerOn = !state.partnerOn;
+  document.getElementById("toggleSwitch").classList.toggle("on", state.partnerOn);
+  document.getElementById("partnerToggle").classList.toggle("on", state.partnerOn);
+  document.getElementById("tierSection").classList.toggle("visible", state.partnerOn);
+  document.getElementById("partnerCard").classList.toggle("visible", state.partnerOn);
+  calc();
 }
 
-function switchPartner(view) {
-  document.getElementById("partnerNew").classList.remove("active");
-  document.getElementById("partnerRenewal").classList.remove("active");
-  document.querySelectorAll("#partner .tabs .tab").forEach(t => t.classList.remove("active"));
-  document.getElementById(view === 'new' ? "partnerNew" : "partnerRenewal").classList.add("active");
-  document.querySelector(`#partner .tabs .tab[onclick*='${view}']`).classList.add("active");
-}
+// Tier pills
+document.querySelectorAll(".tier-pill").forEach(pill => {
+  pill.addEventListener("click", () => {
+    document.querySelectorAll(".tier-pill").forEach(p => p.classList.remove("active"));
+    pill.classList.add("active");
+    state.tier = pill.dataset.tier;
+    calc();
+  });
+});
+
+// Deal type pills
+document.querySelectorAll(".tier-type-pill").forEach(pill => {
+  pill.addEventListener("click", () => {
+    document.querySelectorAll(".tier-type-pill").forEach(p => p.classList.remove("active"));
+    pill.classList.add("active");
+    state.dealType = pill.dataset.type;
+    calc();
+  });
+});
 
 function toggleEntitlements() {
   const el = document.getElementById("entitlementList");
-  el.style.display = el.style.display === "block" ? "none" : "block";
+  el.classList.toggle("open");
 }
 
-document.getElementById("users").addEventListener("input", calc);
-document.getElementById("term").addEventListener("change", calc);
-document.addEventListener("DOMContentLoaded", calc);
+// Init
+calc();
 </script>
 </body>
 </html>
