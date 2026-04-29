@@ -121,17 +121,27 @@
       font-size: 11px; font-weight: 700; padding: 3px 10px;
     }
 
-    /* Product rows */
-    .product-row {
-      display: grid; grid-template-columns: 1fr auto auto;
-      align-items: center; gap: 16px;
-      padding: 14px 20px; border-bottom: 1px solid #1e293b;
+    /* Product table */
+    .prod-table { width: 100%; border-collapse: collapse }
+    .prod-table thead tr { background: #0f172a }
+    .prod-table th {
+      padding: 8px 16px; font-size: 10px; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: #475569; border-bottom: 1px solid #1e293b;
+      text-align: right; white-space: nowrap;
     }
-    .product-row:last-child { border-bottom: none }
+    .prod-table th:first-child { text-align: left; padding-left: 20px }
+    .prod-table td {
+      padding: 13px 16px; font-size: 13px; color: #cbd5e1;
+      border-bottom: 1px solid #1e293b; text-align: right; vertical-align: middle;
+    }
+    .prod-table td:first-child { text-align: left; padding-left: 20px }
+    .prod-table tbody tr:last-child td { border-bottom: none }
+    .prod-table tbody tr:hover td { background: rgba(255,255,255,.02) }
     .prod-name { font-size: 13px; font-weight: 700; color: #f1f5f9 }
     .prod-desc { font-size: 11px; color: #475569; margin-top: 2px }
-    .prod-rate { font-size: 11px; color: #475569; text-align: right; white-space: nowrap }
-    .prod-total { font-size: 14px; font-weight: 700; color: #f1f5f9; text-align: right; min-width: 90px; white-space: nowrap }
+    .list-price { color: #334155; text-decoration: line-through; font-size: 12px }
+    .net-price  { font-weight: 700; color: #f1f5f9 }
+    .prod-total { font-weight: 700; color: #f1f5f9 }
     .prod-total.zero { color: #334155 }
 
     .badge-incl {
@@ -305,7 +315,19 @@
         <span class="est-title">Line Items</span>
         <span class="est-badge" id="termBadge">Annual</span>
       </div>
-      <div id="productList"></div>
+      <table class="prod-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>List Price<br><span style="font-weight:400;opacity:.55">/user/mo</span></th>
+            <th>Discount</th>
+            <th>Rate<br><span style="font-weight:400;opacity:.55">/user/mo</span></th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody id="productList"></tbody>
+      </table>
       <div class="total-bar">
         <div>
           <div class="total-lbl">Total Contract Value</div>
@@ -419,26 +441,25 @@ function calc() {
     const hasDisc  = discR > 0.001;
     const termTot  = netRate * users * months;
 
-    const badge = isIncl
+    const discCell = isIncl
       ? `<span class="badge-incl">INCL.</span>`
       : hasDisc
         ? `<span class="badge-disc">-${Math.round(discR * 100)}%</span>`
-        : '';
+        : `<span style="color:#334155">—</span>`;
 
-    const row = document.createElement("div");
-    row.className = "product-row";
-    row.innerHTML = `
-      <div>
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>
         <div class="prod-name">${pr.name}</div>
         <div class="prod-desc">${pr.desc}</div>
-      </div>
-      <div class="prod-rate">
-        ${badge}
-        ${!isIncl ? `<div style="margin-top:3px">${fmt(netRate)}/user/mo</div>` : ''}
-      </div>
-      <div class="prod-total${isIncl ? ' zero' : ''}">${isIncl ? '$0.00' : fmt(termTot)}</div>
+      </td>
+      <td>${users.toLocaleString()}</td>
+      <td><span class="list-price">${fmt(listRate)}</span></td>
+      <td>${discCell}</td>
+      <td>${isIncl ? '<span style="color:#475569">$0.00</span>' : `<span class="net-price">${fmt(netRate)}</span>`}</td>
+      <td><span class="prod-total${isIncl ? ' zero' : ''}">${isIncl ? '$0.00' : fmt(termTot)}</span></td>
     `;
-    list.appendChild(row);
+    list.appendChild(tr);
   });
 
   // Grand total
